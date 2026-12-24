@@ -1,11 +1,11 @@
 # scan-bridge
 
-**On 23 December 2026, 19 scrolls got new volumes in the open data bucket. This carries your work on the older volumes over to them.**
+**On 23 December 2026, 19 scrolls got new volumes in the open data bucket. This carries your work on the older volumes over to them, and the letters come along.**
 
-![Older volume, new volume with the same numbers, new volume with the carried segment](pictures/before_after.jpg)
+![One line of text in PHerc0814: the answer key, the older volume, the new volume through scan-bridge, the new volume with the old numbers](pictures/letters.jpg)
 
-*One place per scroll, drawn at random from the published segments. Left half: horizontal cross-section, the segment as dots. Right half: the volume on the segment itself, laid flat.
-Blue: right. Orange: the published numbers used in the new volume as they are.*
+*One line of text in PHerc0814, 19 mm wide. A public ink model ([reader-v3](https://huggingface.co/domenicor046/reader-v3)) read the same stretch of a published segment three times. "Agreement" is the correlation with the team's own
+reading of a finer scan, the picture at the top. We chose this place because the text is clear there.*
 
 The new volumes lie 8 to 39 voxels away from the older ones, mostly because their height is scaled by 0.3%. So segments, axis files, fibres and labels made on the older volumes
 do not fit any more. On 24 December the bucket had no transform for these 19 pairs. Here they are, in the format of the team's own files, with a tool that uses them.
@@ -34,6 +34,11 @@ The transform files work with the team's programs as they are:
 The next new volume: `python -m scan_bridge find PHerc0139 20261223220525 20250728140407` computes the transform between two volumes with the same voxel size. It takes one to two minutes on one processor core.
 
 ## Does it matter? The published segments in the new volumes
+
+![Older volume, new volume with the same numbers, new volume with the carried segment](pictures/before_after.jpg)
+
+*One place per scroll, drawn at random from the published segments. Left half: horizontal cross-section, the segment as dots. Right half: the volume on the segment itself, laid flat.
+Blue: right. Orange: the published numbers used in the new volume as they are.*
 
 Seven of the 19 have published segments on the older volume. At 2,654 random points on papyrus we took a block of 48³ voxels from the older volume and searched it in the new one.
 Where it is found is where the segment should be. None of these places was used to compute the transforms.
@@ -104,7 +109,8 @@ One affine map is fitted through the matches; matches far off count little.
 ```sh
 python -m scan_bridge find --pairs pairs.txt --out again                    # all 19 transforms again, about half an hour
 python evidence/segments.py measure again.json                              # the table above, about half an hour
-python evidence/pictures.py before_after.jpg 2026                           # the picture; another seed draws other places
+python evidence/pictures.py before_after.jpg 2026                           # the picture of seven places; another seed draws others
+python evidence/ink.py picture letters.jpg                                  # the line of text, about ten minutes; needs onnxruntime
 ```
 
 ## Licence, citation
