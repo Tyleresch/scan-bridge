@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scan-bridge"
+version = "0.1.0"
+description = "Transforms from the scans of 23 December 2026 to the older scans of the same Herculaneum scrolls, and a tool that carries surfaces across"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+dependencies = ["numpy", "scipy", "tifffile", "numcodecs", "vc-delta3d"]
+
+[project.optional-dependencies]
+pictures = ["matplotlib"]
+tests = ["pytest"]
+
+[tool.setuptools]
+packages = ["scan_bridge"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
