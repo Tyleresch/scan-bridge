@@ -1,6 +1,5 @@
 """Command line: python -m scan_bridge carry | segments | find"""
 import argparse
-import glob
 import os
 
 
@@ -9,12 +8,12 @@ def main(argv=None):
     sub = p.add_subparsers(dest='command', required=True)
     c = sub.add_parser('carry', help='write surfaces, axis files, points or fibres in the coordinates of the other volume')
     c.add_argument('what', nargs='+', help='tifxyz folders or addresses, folders full of them, or JSON files with points')
-    c.add_argument('--transform', required=True, help='transform.json (file, folder or address)')
+    c.add_argument('--transform', required=True, help='transform.json (file, folder or address), or the name of a scroll, for example PHerc0139')
     c.add_argument('--out', required=True, help='folder for the results')
     c.add_argument('--forward', action='store_true', help='from the moving volume of the file to the fixed one, here from the new volume to the old one; without it from old to new')
     g = sub.add_parser('segments', help='carry all published segments of a scroll from the older volume to the new one')
     g.add_argument('sample', help='for example PHerc0139')
-    g.add_argument('--transform', help='transform.json; without it the one in transforms/<sample>')
+    g.add_argument('--transform', help='transform.json; without it the one that comes with this package')
     g.add_argument('--out', required=True, help='folder for the results')
     f = sub.add_parser('find', help='compute the transform between two public volumes')
     f.add_argument('sample', nargs='?', help='for example PHerc0139')
@@ -33,12 +32,7 @@ def main(argv=None):
     from .find import find_public, published_segments
     if a.command == 'segments':
         from .carry import Transform, carry
-        if not a.transform:
-            found = glob.glob(os.path.join('transforms', a.sample, '*', 'transform.json'))
-            if len(found) != 1:
-                raise SystemExit(f'{len(found)} transforms in transforms/{a.sample}; name one with --transform')
-            a.transform = found[0]
-        t = Transform(a.transform, backward=True)
+        t = Transform(a.transform or a.sample, backward=True)
         print(f'from {t.source} to {t.target}')
         segments = published_segments(a.sample, t.source[:14])
         for address in segments.values():

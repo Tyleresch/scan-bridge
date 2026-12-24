@@ -3,6 +3,7 @@
 Surfaces are tifxyz folders (x.tif, y.tif, z.tif, meta.json), points are the JSON files of VC3D: umbilicus.json, point collections
 and fibres. The grid of a surface, its missing points, turn numbers, names and all other fields stay as they are; only the positions change.
 """
+import glob
 import io
 import json
 import os
@@ -19,10 +20,26 @@ POINTS = {'p', 'position', 'points', 'line_points', 'control_points', 'control_p
 DIRECTIONS = {'control_point_direction', 'branch_control_point_direction'}
 
 
+def known(sample):
+    """The transform.json for a scroll name: from a folder transforms/ where you work, or else the one that comes with this package."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    for folder in ('transforms', os.path.join(here, 'transforms'), os.path.join(here, '..', 'transforms')):
+        found = glob.glob(os.path.join(folder, sample, '*', 'transform.json'))
+        if len(found) > 1:
+            raise SystemExit(f'{len(found)} transforms in {os.path.join(folder, sample)}; name one with --transform')
+        if found:
+            return found[0]
+    raise SystemExit(f'no transform for {sample} here; name one with --transform, or compute it with find')
+
+
 class Transform:
-    """The affine map of a transform.json, which leads from its moving to its fixed volume. backward=True turns it round."""
+    """The affine map of a transform.json, which leads from its moving to its fixed volume. backward=True turns it round.
+
+    path is a file, a folder, an address, or just the name of a scroll, such as PHerc0139."""
 
     def __init__(self, path, backward=False):
+        if re.fullmatch(r'PHerc\w+', path) and not os.path.exists(path):
+            path = known(path)
         folder, name = os.path.split(path) if path.endswith('.json') else (path, 'transform.json')
         text = fetch(folder or '.', name)
         if text is None:

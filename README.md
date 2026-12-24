@@ -15,15 +15,15 @@ do not fit any more. On 24 December the bucket had no transform for these 19 pai
 ## Use it
 
 ```sh
-pip install .
+pip install git+https://github.com/Tyleresch/scan-bridge      # the 19 transforms come with it
 # all published segments of a scroll, in the coordinates of its new volume (PHerc0139: 38 segments, under a minute)
 python -m scan_bridge segments PHerc0139 --out new
 # your own surface, axis file, point collection or fibre
-python -m scan_bridge carry my.tifxyz umbilicus.json --transform transforms/PHerc0139/20261223220525-to-20250728140407 --out new
+python -m scan_bridge carry my.tifxyz umbilicus.json --transform PHerc0139 --out new
 ```
 
 The result has the same format and grid as the input: tifxyz folders for VC3D, or the same kind of JSON file. Missing points, turn numbers and names stay.
-`--forward` goes the other way, from the new volume to the old one.
+`--forward` goes the other way, from the new volume to the old one. `--transform` takes a scroll name, or any transform.json: a file, a folder or an address in the bucket.
 
 The transform files work with the team's programs as they are:
 

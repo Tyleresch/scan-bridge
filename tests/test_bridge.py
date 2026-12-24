@@ -145,6 +145,16 @@ def test_points_axis_and_fibres(tmp_path, transform):
         main(['carry', str(tmp_path / 'other.json'), '--transform', transform, '--out', str(tmp_path / 'o')])
 
 
+def test_a_scroll_name_is_enough_from_any_folder(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / 'umbilicus.json').write_text(json.dumps(dict(control_points=[dict(x=2000., y=2000., z=10000.)])))
+    main(['carry', 'umbilicus.json', '--transform', 'PHerc0139', '--out', 'o'])
+    p = json.loads((tmp_path / 'o' / f'umbilicus-on-{NEW}.json').read_text())['control_points'][0]
+    assert 8 < np.linalg.norm([p['x'] - 2000, p['y'] - 2000, p['z'] - 10000]) < 60
+    with pytest.raises(SystemExit):
+        main(['carry', 'umbilicus.json', '--transform', 'PHerc9999', '--out', 'o'])
+
+
 def test_the_published_transforms():
     root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
     with open(os.path.join(root, 'pairs.txt')) as f:
