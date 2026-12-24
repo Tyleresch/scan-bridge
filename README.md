@@ -10,7 +10,8 @@ reading of a finer scan, the picture at the top. We chose this place because the
 The new volumes lie 8 to 39 voxels away from the older ones, mostly because their height is scaled by 0.3%. So segments, axis files, fibres and labels made on the older volumes
 do not fit any more. On 24 December the bucket had no transform for these 19 pairs. Here they are, in the format of the team's own files, with a tool that uses them.
 
-**Tested on all 103 published segments that exist on the older volumes, at 2,653 random points: with the old numbers 48% of the points lie on their sheet in the new volume, with the transforms 100%.**
+**Tested on all 103 published segments that exist on the older volumes, at 2,653 random points: with the old numbers 48% of the points lie on their sheet in the new volume, with the transforms 100%.
+At 76 random places an ink model agrees with the reading of a finer scan at 0.63 on the carried segments and at 0.47 with the old numbers.**
 
 ## Use it
 
@@ -59,6 +60,23 @@ All places: [`evidence/data/segments.json`](evidence/data/segments.json).
 
 No segment failed. The segments of PHerc1447 run on beyond the end of the roll: one of the 18 lies almost completely outside, so there was nothing to compare,
 and the one place that was not found lies where the new volume is empty.
+
+## And the letters? Random places on every segment
+
+The line at the top is a chosen place. So we also drew one random place, 768 x 768 voxels or about 7 mm wide, on each of the 83 published segments that have a reading of a finer scan to compare with.
+76 of them have such a place without holes and with ink on it. The same model read each place three times.
+
+| scroll | places | older volume | new volume, same numbers | new volume, carried |
+|---|---|---|---|---|
+| PHerc0009B | 18 | 0.49 | 0.46 | **0.49** |
+| PHerc0139 | 38 | 0.59 | 0.59 | **0.67** |
+| PHerc0343P | 7 | 0.43 | 0.33 | **0.40** |
+| PHerc0814 | 13 | 0.49 | 0.23 | **0.57** |
+| all | 76 | 0.53 | 0.47 | **0.63** |
+
+Agreement with the reading of the finer scan, median. In the new volume the carried segment reads better than the same numbers at 59 of the 76 places, and better than the older volume at 54.
+In PHerc0139 and PHerc0814 the new scans read better than the older ones, in the other two they do not. Many of these places are faint: 0.5 shows where there is ink, not yet clear letters.
+All places: [`evidence/data/ink.json`](evidence/data/ink.json).
 
 ## The 19 transforms
 
@@ -111,6 +129,7 @@ python -m scan_bridge find --pairs pairs.txt --out again                    # al
 python evidence/segments.py measure again.json                              # the table above, about half an hour
 python evidence/pictures.py before_after.jpg 2026                           # the picture of seven places; another seed draws others
 python evidence/ink.py picture letters.jpg                                  # the line of text, about ten minutes; needs onnxruntime
+python evidence/ink.py measure letters.json                                 # the letters at random places, about two hours
 ```
 
 ## Licence, citation
