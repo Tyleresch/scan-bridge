@@ -26,7 +26,7 @@ def main(argv=None):
     if a.command == 'carry':
         from .carry import Transform, carry
         t = Transform(a.transform, backward=not a.forward)
-        print(f'from {t.source or "?"} to {t.target or "?"}')
+        print(f'from {t.source or "a volume the file does not name"} to {t.target or "a volume the file does not name"}')
         for w in a.what:
             carry(w, t, a.out)
         return
