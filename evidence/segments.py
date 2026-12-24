@@ -1,10 +1,10 @@
-"""Do the published segments of the older scans lie on their sheets in the new scans?
+"""Do the published segments of the older volumes lie on their sheets in the new volumes?
 
   python evidence/segments.py measure evidence/data/segments.json [PHerc0139 ...]
   python evidence/segments.py table evidence/data/segments.json
 
-For every published segment on the older scan of a pair: random points of the segment, around each a block of 48 x 48 x 48 voxels
-of the older scan. The block is searched in the new scan. Where it is found is where the segment should be. Compared with
+For every published segment on the older volume of a pair: random points of the segment, around each a block of 48 x 48 x 48 voxels
+of the older volume. The block is searched in the new one. Where it is found is where the segment should be. Compared with
 that are the published coordinates, used as they are ("before"), and the carried ones ("after").
 None of these places was used to compute the transforms.
 """
@@ -60,7 +60,7 @@ def measure(sample, new, old, t, say=print):
             tried += 1
             p, n = P[tuple(cells[i])], N[tuple(cells[i])]
             q = t.points(p)
-            lo = np.round(p[::-1] - SIZE / 2 + .5).astype(int)                # block of the older scan, z y x
+            lo = np.round(p[::-1] - SIZE / 2 + .5).astype(int)                # block of the older volume, z y x
             old_block = B.block(lo, lo + SIZE)
             if old_block.std() < 6 or (old_block == 0).mean() > .1:
                 continue                                                      # nothing to recognise here
@@ -72,7 +72,7 @@ def measure(sample, new, old, t, say=print):
             at, score = locate(old_block, cut(to - REACH, SIZE + 2 * REACH))
             row = dict(segment=name, point=np.round(p, 1).tolist(), before_like=round(alike(old_block, cut(lo, SIZE)), 3), after_like=round(alike(old_block, cut(to, SIZE)), 3), score=round(score, 3))
             if score >= LEAST:
-                found = p + (to - REACH + at - lo)[::-1]                      # where this piece of papyrus lies in the new scan
+                found = p + (to - REACH + at - lo)[::-1]                      # where this piece of papyrus lies in the new volume
                 before, after = found - p, found - q
                 row.update(before=round(float(np.linalg.norm(before)), 2), after=round(float(np.linalg.norm(after)), 2),
                            before_off_sheet=round(float(abs(before @ n)), 2), after_off_sheet=round(float(abs(after @ n)), 2))

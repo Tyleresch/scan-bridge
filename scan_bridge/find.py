@@ -1,7 +1,7 @@
-"""Transform between two scans of the same scroll, from small blocks of the public volumes.
+"""Transform between two volumes of the same scroll, from small blocks read from the open data bucket.
 
 Finds the same 60 small blocks in both volumes (normalised cross-correlation, peak to a fraction of a voxel) and fits one
-affine map from the first scan (moving, here the new one) to the second (fixed, here the old one). A coarse level first, then
+affine map from the first volume (moving, here the new one) to the second (fixed, here the old one). A coarse level first, then
 full resolution. Reads about 0.2 GB and needs one processor core for one to two minutes.
 The result is a transform.json in the form of the open data bucket: a 3 x 4 matrix for x, y, z in full-resolution voxels.
 """
@@ -36,16 +36,16 @@ def folders(prefix):
         more = '&continuation-token=' + quote(token.group(1), safe='')
 
 
-def volume_name(sample, scan):
-    """Folder of a scan in the bucket, the compressed form if there is one."""
-    names = [n for n in folders(sample + '/volumes/') if n.startswith(scan)]
+def volume_name(sample, number):
+    """Folder of a volume in the bucket, the compressed form if there is one."""
+    names = [n for n in folders(sample + '/volumes/') if n.startswith(number)]
     if not names:
-        raise SystemExit(f'{sample} has no volume {scan}')
+        raise SystemExit(f'{sample} has no volume {number}')
     return sorted(names, key=lambda n: 'vcd3d' not in n)[0]
 
 
 def published_segments(sample, scan):
-    """Addresses of the published surfaces on a scan, one per segment; the version marked -t2 is preferred, because it is newer."""
+    """Addresses of the published surfaces on a volume, one per segment; the version marked -t2 is preferred, because it is newer."""
     out = {}
     for segment in folders(sample + '/segments/'):
         found = [n for n in folders(f'{sample}/segments/{segment}/mesh/') if f'-on-{scan}-' in n and n.endswith('.tifxyz')]
@@ -148,7 +148,7 @@ def record(P, Q, names, **more):
 
 
 def find_public(sample, new, old, out, seed=1):
-    """The transform between two scans of the open data bucket, written to out/<sample>/<new>-to-<old>/transform.json."""
+    """The transform between two volumes of the open data bucket, written to out/<sample>/<new>-to-<old>/transform.json."""
     names = [volume_name(sample, s) for s in (new, old)]
     a, b = (f'{BUCKET}{sample}/volumes/{n}' for n in names)
     t = find(a, b, names, seed, say=lambda s: print(f'{sample}: {s}', flush=True))
@@ -156,5 +156,8 @@ def find_public(sample, new, old, out, seed=1):
     os.makedirs(d, exist_ok=True)
     with open(os.path.join(d, 'transform.json'), 'w') as f:
         json.dump(t, f, indent=1)
-    print(sample, json.dumps(t['fit']), flush=True)
+    f = t['fit']
+    print(f"{sample}: {f['landmark_pairs']} blocks, error on held-out blocks {f['held_out_median']:.2f} voxels (median), {f['held_out_90_percent']:.2f} (90%)", flush=True)
+    if f['held_out_median'] > 1:
+        print(f'{sample}: WARNING, one affine map does not describe this pair well; the volumes are bent against each other', flush=True)
     return t

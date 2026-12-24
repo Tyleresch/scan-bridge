@@ -1,10 +1,10 @@
-"""Side by side: the older scan with a published segment, the new scan with the same numbers, the new scan with the carried segment.
+"""Side by side: the older volume with a published segment, the new volume with the same numbers, the new volume with the carried segment.
 
   python evidence/pictures.py pictures/before_after.jpg [seed] [PHerc0139 ...]
 
-One place per scroll, drawn at random from all published segments on its older scan; places where the segment does not lie on
-papyrus in the older scan (margins, holes) are drawn again. Left: horizontal cross-sections, the segment as dots.
-Right: the scan on the surface of the segment itself, laid flat (mean of 5 voxels in depth). Only fibres and layers are shown.
+One place per scroll, drawn at random from all published segments on its older volume; places where the segment does not lie on
+papyrus in the older volume (margins, holes) are drawn again. Left: horizontal cross-sections, the segment as dots.
+Right: the volume on the surface of the segment itself, laid flat (mean of 5 voxels in depth). Only fibres and layers are shown.
 """
 import os
 import sys
@@ -47,7 +47,7 @@ def fine(P, r, c, step):
 
 
 def flat(volume, S, N):
-    """The scan at the points S, mean over 5 voxels along the normals N."""
+    """The volume at the points S, mean over 5 voxels along the normals N."""
     lo = np.floor(np.nanmin(S, (0, 1))[::-1]).astype(int) - 6
     hi = np.ceil(np.nanmax(S, (0, 1))[::-1]).astype(int) + 7
     box = volume.block(lo, hi).astype(np.float32)
@@ -55,7 +55,7 @@ def flat(volume, S, N):
 
 
 def place(sample, old, rng, volume):
-    """A random grid point of a random segment that has room for a flat view and lies on papyrus in the older scan."""
+    """A random grid point of a random segment that has room for a flat view and lies on papyrus in the older volume."""
     addresses = list(published_segments(sample, old).values())
     for i in rng.permutation(len(addresses)):
         P, meta = read_surface(addresses[i])
@@ -72,7 +72,7 @@ def place(sample, old, rng, volume):
 
 
 def main():
-    out, seed, wanted = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 2026, sys.argv[3:] or ['PHerc0009B', 'PHerc0139', 'PHerc0211', 'PHerc0343', 'PHerc0814', 'PHerc1447']
+    out, seed, wanted = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 2026, sys.argv[3:] or ['PHerc0009B', 'PHerc0139', 'PHerc0211', 'PHerc0343', 'PHerc0343P', 'PHerc0814', 'PHerc1447']
     rows = [p for p in pairs() if p[0] in wanted]
     fig, ax = plt.subplots(len(rows), 6, figsize=(18, 3.12 * len(rows)), dpi=110, squeeze=False, gridspec_kw=dict(wspace=.03, hspace=.03))
     for i, (a, (sample, new, old)) in enumerate(zip(ax, rows)):
@@ -82,7 +82,7 @@ def main():
         t = Transform(os.path.join(HERE, '..', 'transforms', sample, f'{new}-to-{old}', 'transform.json'), backward=True)
         Q = t.points(P)
         S, Sq = fine(P, r, c, step), fine(Q, r, c, step)
-        views = ((B, P, S, 'older scan,\nas published'), (A, P, S, 'new scan,\nsame numbers'), (A, Q, Sq, 'new scan,\ncarried'))
+        views = ((B, P, S, 'older volume,\nas published'), (A, P, S, 'new volume,\nsame numbers'), (A, Q, Sq, 'new volume,\ncarried'))
         for j, (volume, G, F, title) in enumerate(views):
             x, y, z = np.round(G[r, c]).astype(int)
             cut = volume.block((z, y - HALF, x - HALF), (z + 1, y + HALF, x + HALF))[0]

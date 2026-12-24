@@ -11,7 +11,7 @@ from scan_bridge.carry import Transform, carry_json, read_surface
 from scan_bridge.find import find, fit_affine, locate
 
 OLD, NEW = '20250728140407', '20261223220525'
-# x, y, z of the new scan to x, y, z of the old one: another height scale, a shift and a slight tilt
+# x, y, z of the new volume to x, y, z of the old one: another height scale, a shift and a slight tilt
 TRUE = np.array([[1.0002, 0, .0008, 1.7], [0, .9999, -.0005, -2.4], [.0004, 0, .985, 3.1]])
 
 
@@ -106,7 +106,7 @@ def test_a_surface_is_carried_and_comes_back(tmp_path, transform):
     # a carried point, taken through the matrix of the file, is the old point again
     assert np.abs(Q[~gone] @ TRUE[:, :3].T + TRUE[:, 3] - a[~gone]).max() < 1e-3
     assert np.allclose(meta['bbox'], [Q[~gone].min(0), Q[~gone].max(0)], atol=1e-3)
-    assert meta['scale'] == [.05, .05] and meta['author'] == 'someone' and meta['carried']['to_scan'] == NEW
+    assert meta['scale'] == [.05, .05] and meta['author'] == 'someone' and meta['carried']['to_volume'] == NEW
     assert (tifffile.imread(new / 'mask.tif') == 255).all() and (tifffile.imread(new / 'x.tif')[gone] == -1).all()
     main(['carry', str(new), '--transform', transform, '--out', str(tmp_path / 'back'), '--forward'])
     R, _ = read_surface(str(tmp_path / 'back' / os.path.basename(folder)))
@@ -145,11 +145,11 @@ def test_points_axis_and_fibres(tmp_path, transform):
         main(['carry', str(tmp_path / 'other.json'), '--transform', transform, '--out', str(tmp_path / 'o')])
 
 
-def test_the_18_transforms():
+def test_the_published_transforms():
     root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
     with open(os.path.join(root, 'pairs.txt')) as f:
         pairs = [line.split()[:3] for line in f if line.strip() and not line.startswith('#')]
-    assert len(pairs) == 18
+    assert len(pairs) == 19
     for sample, new, old in pairs:
         with open(os.path.join(root, 'transforms', sample, f'{new}-to-{old}', 'transform.json')) as f:
             t = json.load(f)

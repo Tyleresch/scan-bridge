@@ -1,4 +1,4 @@
-"""Takes a surface, an axis file, points or fibres from one scan of a scroll to another, with a transform.json.
+"""Takes a surface, an axis file, points or fibres from one volume of a scroll to another, with a transform.json.
 
 Surfaces are tifxyz folders (x.tif, y.tif, z.tif, meta.json), points are the JSON files of VC3D: umbilicus.json, point collections
 and fibres. The grid of a surface, its missing points, turn numbers, names and all other fields stay as they are; only the positions change.
@@ -20,7 +20,7 @@ DIRECTIONS = {'control_point_direction', 'branch_control_point_direction'}
 
 
 class Transform:
-    """The affine map of a transform.json, which leads from its moving to its fixed scan. backward=True turns it round."""
+    """The affine map of a transform.json, which leads from its moving to its fixed volume. backward=True turns it round."""
 
     def __init__(self, path, backward=False):
         folder, name = os.path.split(path) if path.endswith('.json') else (path, 'transform.json')
@@ -29,7 +29,7 @@ class Transform:
             raise SystemExit(f'no transform at {path}')
         t = json.loads(text)
         M = np.vstack([np.array(t['transformation_matrix'], float)[:3], [0, 0, 0, 1]])
-        # the names of both scans: from the file, or from the folder <moving>-to-<fixed>, as the bucket writes it
+        # the names of both volumes: from the file, or from the folder <moving>-to-<fixed>, as the bucket writes it
         pair = re.findall(r'(\d{14})-to-(\d{14})', path)
         moving = t.get('fit', {}).get('moving_volume') or (pair[-1][0] if pair else '')
         ends = [moving, t.get('fixed_volume', '')]
@@ -82,7 +82,7 @@ def read_surface(folder):
 
 
 def new_name(name, transform):
-    """20250108000000-on-<old scan>-9.362um.tifxyz becomes 20250108000000-on-<new scan>-9.362um.tifxyz."""
+    """20250108000000-on-<old volume>-9.362um.tifxyz becomes 20250108000000-on-<new volume>-9.362um.tifxyz."""
     old, new = transform.source[:14], transform.target[:14]
     if old and new and old in name:
         return name.replace(old, new)
@@ -91,14 +91,14 @@ def new_name(name, transform):
 
 
 def carry_surface(folder, transform, out):
-    """Write the surface in the coordinates of the other scan to out/<name>. Returns the new folder and the number of points."""
+    """Write the surface in the coordinates of the other volume to out/<name>. Returns the new folder and the number of points."""
     P, meta = read_surface(folder)
     Q = transform.points(P)
     lost = ~(Q >= 0).all(-1) & np.isfinite(P[..., 0])
-    Q[lost] = np.nan                         # outside the new scan: such points cannot be written in this format
+    Q[lost] = np.nan                         # outside the new volume: such points cannot be written in this format
     good = np.isfinite(Q[..., 0])
     if not good.any():
-        raise SystemExit(f'{folder}: no point lies in the other scan')
+        raise SystemExit(f'{folder}: no point lies in the other volume')
     name = new_name(os.path.basename(folder.rstrip('/')), transform)
     target = os.path.join(out, name)
     os.makedirs(target, exist_ok=True)
@@ -114,7 +114,7 @@ def carry_surface(folder, transform, out):
         meta['scale'] = [s / k for s in meta['scale']]
     if 'area_vx2' in meta:
         meta['area_vx2'] = meta['area_vx2'] * k ** 2
-    meta['carried'] = {'from_scan': transform.source, 'to_scan': transform.target, 'matrix': transform.matrix[:3].tolist()}
+    meta['carried'] = {'from_volume': transform.source, 'to_volume': transform.target, 'matrix': transform.matrix[:3].tolist()}
     with open(os.path.join(target, 'meta.json'), 'w') as f:
         json.dump(meta, f, indent=1)
     return target, int(good.sum()), int(lost.sum())
@@ -151,6 +151,6 @@ def carry(what, transform, out):
     done = []
     for folder in found:
         target, n, lost = carry_surface(folder, transform, out)
-        print(f'{target}: {n} points' + (f', {lost} outside the other scan' if lost else ''))
+        print(f'{target}: {n} points' + (f', {lost} outside the other volume' if lost else ''))
         done.append(target)
     return done
