@@ -63,7 +63,7 @@ and the one place that was not found lies where the new volume is empty.
 
 ## And the letters? Random places on every segment
 
-The line at the top is a chosen place. So we also drew one random place, 768 x 768 voxels or about 7 mm wide, on each of the 83 published segments that have a reading of a finer scan to compare with.
+The line at the top is a chosen place. So we also drew one random place, 384 x 384 voxels or about 3.5 mm wide, on each of the 83 published segments that have a reading of a finer scan to compare with.
 76 of them have such a place without holes and with ink on it. The same model read each place three times.
 
 | scroll | places | older volume | new volume, same numbers | new volume, carried |
